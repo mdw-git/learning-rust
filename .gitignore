@@ -1,0 +1,5 @@
+# Rust build artifacts and compilation caches
+**/target/
+
+# If zed ever decides to add something
+.zed/
