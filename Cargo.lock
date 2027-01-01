@@ -3,9 +3,9 @@
 version = 4
 
 [[package]]
-name = "basic-syntax"
+name = "ex00-hello-world"
 version = "0.1.0"
 
 [[package]]
-name = "hello-world"
+name = "ex01-basic-syntax"
 version = "0.1.0"
