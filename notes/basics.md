@@ -41,15 +41,71 @@ However, `time` records build times, so pre-building `cargo build --release` and
 
 # Variables
 Variables are defined with the `let` keyword, followed by a name.
-### Types of Variables
-There are many variable types, but the most common is i32 for a signed 32 bit ingeger. Equivalent to a long in C or an int in Java.
+Rust must know the types of all variables at compile time. 
+### Data Types
+There are many data types, but the most common is i32 for a signed 32 bit ingeger. Equivalent to a long in C or an int in Java.
+
+| Length | Signed | Unsigned |
+| --- | --- | --- |
+| 8-bit | `i8` | `u8` |
+| 16-bit | `i16` | `u16` |
+| 32-bit | `i32` | `u32` |
+| 64-bit | `i64` | `u64` |
+| 128-bit | `i128` | `u128` |
+| Arch-dependent | `isize` | `usize` |
+
+Other data types in Rust are floats, booleans, and characters. Booleans are just single bits for true or false. Floats are default 64 bits, but can be defined otherwise:
+```Rust
+let x = 2.0; //f64
+let y: f32 = 3.0 //f32
+```
+Characters are 4 bytes in size and represent a Unicode scalar value, meaning they represent more than just ASCII:
+```Rust
+let a = 'a';
+let b: char = 'ℤ';
+let c = '😻';
+```
+
+### Tuples
+
+```Rust
+let tup: (i32, i64, f32) = (500, 1000, 0.5);
+let x = tup.0; // i32, 500 - Index by position
+let (_, y, z) = tup; //unpack, ignore a member
+```
+
+### Arrays
+
+```Rust
+let arr = [1,2,3,4,5]; // Implicit i32 type, *FIXED* length 5
+let arr2: [i32, 5] = [1,2,3,4,5]; //Explicit typing.
+let threeRepeated = [3; 5]; // = [3,3,3,3,3]
+let x = arr[0]; // Index array
+```
 
 ### Mutability
 
-By default, all variables are immutable. `mut` keyword changes that. 
+By default, all variables are immutable. `mut` keyword changes that. `const` is an immutable variable that is evaluated at compile time (faster).
 
-# Syntax
-### fn
+### Shadowing
+Variables can be declared again after previously declared, with the new variable 'shadowing' the old until it leaves scope, in which case the old variable takes precedent again. 
+
+This is useful for performing a few transformations on an immutable variable without having to change the mutability of the variable. 
+
+Compiles:
+```rust
+let spaces = "   ";
+let spaces = spaces.len();
+```
+Does not compile:
+```rust 
+let mut spaces = "   ";
+spaces = spaces.len();
+```
+Fails due to inability to change mutable variable's type.
+
+
+# Functions
 represents a function
 ```rust
 fn main() {
@@ -68,6 +124,33 @@ fn function_i32() -> i32 {
     4
 }
 ```
+Functions can be defined *after* they are used, as Rust scans the entire scope before resolving names.
+
+### Arguments
+
+```Rust
+fn foo(x: i32, y: f32){
+    println!("x = {x}, y = {y}");
+} // Argument types MUST be declared.
+```
+
+### Statements and Expressions
+
+Statements peform some action and do *not* return a value.
+
+Expressions evaluate to a resultant value.
+
+```Rust
+let x = 6; // Statement
+5 + 6; // Expression, will result in warning (unused_must_use)
+// let x = (let y = 6); // ERROR! Not an expression!
+fn foo() -> i32 {
+    5 // returns a value (it's an expression)
+    // 5; // does NOT return a value, as statements do not evaluate to anything!
+}
+```
+
+# Syntax
 
 ### I/O
 `println!` is a Rust macro to print to the screen.
@@ -93,10 +176,58 @@ Iterating backwards can be done with `.rev()` and stepping more than 1 can be do
 
 ### Loops
 
-Loops can be made with a `loop { ... }` expression, which infinitely loops. `break` can exit such loops.
+Loops can be made with a `loop { ... }` expression, which infinitely loops. `break` can exit such loops. They can be labeled to be able to 'break' to them if needbe.
+```Rust
+'label_one: loop {
+    //...
+    loop {
+        //...
+        break 'label_one;
+        //...
+    }
+    //...
+}
+```
+
+### While
+
+```Rust 
+let mut i = 0;
+while i <= 10 {
+    print!("{} ", i * i);
+    i += 1;
+}
+println!();
+```
+
+### For Loops
+```Rust
+let a: [i32; 5] = [1, 2, 3, 4, 5];
+for item in a {
+    print!("{} ", item);
+}
+println!();
+
+for i in 0..5 {
+    print!("{} ", a[i]);
+}
+println!();
+```
+
 
 ### Match
 
 `match` is a keyword that can be used to match a value against numerous 'stencils' and return value if true. Default cases can be represented by `_`.
 
 Can match on ranges, multiple options, unpack a stencil, values with more conditions, and more. Always returns something, as Rust requires all cases to be defined. 
+
+### If/Else
+
+```Rust
+let mut x = 5;
+if x > 0 {
+    x += 1;
+} else {
+    x -= 1
+}
+```
